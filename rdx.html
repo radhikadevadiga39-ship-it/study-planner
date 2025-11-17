@@ -83,7 +83,7 @@
 <div class="container mx-auto max-w-7xl px-4 sm:px-6 py-8">
 
   <header class="text-center mb-8 p-6 md:p-8">
-        <h1 class="text-4xl md:text-5xl font-extrabold tracking-wide mb-2">Study Planner</h1>
+        <h1 class="text-4xl md:text-5xl font-extrabold tracking-wide mb-2">Study Planner</h1>
     <p class="text-indigo-100 font-medium text-base md:text-lg mb-2">Made by Radhika 🚀</p>
     <div class="text-sm text-indigo-200">Daily & Monthly Goals, Timers, and Messenger.</div>
   </header>
@@ -427,7 +427,7 @@ function renderGoalsForMember(listContainer, memberId, date, goals) {
                     </div>
                     <div class="flex items-center gap-2 ml-3">
                         ${goal.description ? `<button class="description-toggle-btn" title="Show description">ⓘ</button>` : ''}
-              _D         ${!goal.completed ? (goal.isRunning
+                        ${!goal.completed ? (goal.isRunning
                             ? `<button class="stop-btn timer-control-btn" data-action="stop">■</button>`
                             : `<button class="play-btn timer-control-btn" data-action="start">▶</button>`
                         ) : ''}
@@ -528,13 +528,12 @@ async function handleMemberEvents(e) {
       const incompleteTasks = (member.dailyTasks?.[dateStr] || []).filter(t => !t.completed);
       if (incompleteTasks.length === 0) { alert('No incomplete tasks to carry over!'); return; }
       const currentDate = new Date(`${dateStr}T12:00:00.000Z`);
-Read-only
       currentDate.setUTCDate(currentDate.getUTCDate() + 1);
       const nextDateStr = currentDate.toISOString().split('T')[0];
       const tasksToCarry = incompleteTasks.map(t => ({...t, id: crypto.randomUUID(), completed: false, totalTime: 0, isRunning: false, startTime: null}));
       await updateDoc(memberDocRef, { [`dailyTasks.${nextDateStr}`]: arrayUnion(...tasksToCarry) });
       alert(`Carried over ${tasksToCarry.length} task(s) to ${nextDateStr}.`);
-e     return;
+      return;
   }
   const goalItem = e.target.closest('.goal-item');
   if (!goalItem) return;
@@ -654,7 +653,6 @@ async function handleSharedMonthlyEvents(e) {
             };
             
             const updatedDailyTasks = data.dailyTasks || {};
-Note
             const dailyTasksForDate = updatedDailyTasks[dateForDailyTask] || [];
             dailyTasksForDate.push(newDailyGoal);
             updatedDailyTasks[dateForDailyTask] = dailyTasksForDate;
@@ -664,14 +662,14 @@ Note
             const tasksForMonth = (updatedMonthlyTasks[monthStr] || []).map(task => {
                 if (task.id === taskId) {
                     const updatedCompletedBy = { ...task.completedBy, [currentMessengerId]: true };
-all                 return { ...task, completedBy: updatedCompletedBy };
+                    return { ...task, completedBy: updatedCompletedBy };
                 }
                 return task;
             });
             updatedMonthlyTasks[monthStr] = tasksForMonth;
 
             // 3. Atomically update both fields for the current user.
-    t       transaction.update(memberDocRef, {
+            transaction.update(memberDocRef, {
                 dailyTasks: updatedDailyTasks,
                 monthlyTasks: updatedMonthlyTasks
             });
@@ -683,13 +681,11 @@ all                 return { ...task, completedBy: updatedCompletedBy };
             if (member.id !== currentMessengerId) { // Only update others
                 const otherMemberRef = doc(db, 'members', member.id);
                 const updatedTasksForOtherMember = (member.monthlyTasks?.[monthStr] || []).map(task => {
-Note:
                      if (task.id === taskId) {
                         const updatedCompletedBy = { ...task.completedBy, [currentMessengerId]: true };
                         return { ...task, completedBy: updatedCompletedBy };
-                    }
+          _D          }
                     return task;
-Enter
                 });
                 batch.update(otherMemberRef, { [`monthlyTasks.${monthStr}`]: updatedTasksForOtherMember });
             }
@@ -706,7 +702,7 @@ Enter
   }
   // =============================================================
   // CORRECTED LOGIC FOR COPY-TO-DAILY-BTN ENDS HERE
-  // =============================================================
+content  // =============================================================
 
   if (e.target.closest('.delete-goal-btn')) {
       if (!confirm("Are you sure you want to delete this group goal for everyone?")) return;
@@ -728,14 +724,14 @@ async function handleTimerAction(memberDocRef, date, goalId, action) {
     goalsForDate = goalsForDate.map(g => {
         if (g.isRunning) {
             return { ...g, isRunning: false, totalTime: getTotalTimeSpent(g), startTime: null };
-content       }
+        }
         return g;
     });
 
     // Start the new timer if the action is 'start'
     if (action === 'start') {
         goalsForDate = goalsForDate.map(g => g.id === goalId ? { ...g, isRunning: true, startTime: now } : g);
-seconds   }
+    }
     
     tasks[date] = goalsForDate;
     transaction.update(memberDocRef, { dailyTasks: tasks });
@@ -748,14 +744,13 @@ function startTimerDisplay(memberId, date, goalId) {
     if (timerIntervals[intervalKey]) return;
     timerIntervals[intervalKey] = setInterval(() => {
         const member = allMembersData.find(m => m.id === memberId);
-Note
         if (!member) { stopTimerDisplay(memberId, goalId); return; }
         const goal = member.dailyTasks?.[date]?.find(g => g.id === goalId);
         if (!goal || !goal.isRunning) { stopTimerDisplay(memberId, goalId); return; }
         const goalEl = document.querySelector(`[data-id="${memberId}"] [data-goal-id="${goalId}"]`);
         if (goalEl) {
             goalEl.querySelector('.timer-display').textContent = formatTime(getTotalTimeSpent(goal));
-What       }
+        }
     }, 1000);
 }
 
@@ -773,7 +768,7 @@ function setupEventHandlers() {
     const input = document.getElementById('new-member-name-input');
     const name = input.value.trim();
     if (!name) return;
-CSS     await addDoc(collection(db, 'members'), {
+    await addDoc(collection(db, 'members'), {
       name, dailyTasks: {}, monthlyTasks: {}, createdAt: serverTimestamp()
     });
     input.value = '';
@@ -786,13 +781,12 @@ CSS     await addDoc(collection(db, 'members'), {
         needsFullRender = true;
     } else if (e.target.closest('#next-month-btn')) {
         calendarDate.setMonth(calendarDate.getMonth() + 1);
-A       needsFullRender = true;
+        needsFullRender = true;
     } else if (e.target.closest('.calendar-day')) {
       const newDate = e.target.closest('.calendar-day').dataset.date;
       allMembersData.forEach(member => {
           if (!memberViewStates[member.id]) memberViewStates[member.id] = {};
           memberViewStates[member.id].date = newDate;
-  Note
       });
       updateMembersUI(allMembersData);
     }
@@ -800,13 +794,13 @@ A       needsFullRender = true;
   });
 
   document.getElementById('members-container').addEventListener('click', handleMemberEvents);
+Read-only
   document.getElementById('members-container').addEventListener('change', handleMemberEvents);
   document.getElementById('monthly-goals-container').addEventListener('click', handleSharedMonthlyEvents);
   document.getElementById('monthly-goals-container').addEventListener('change', handleSharedMonthlyEvents);
   document.getElementById('messenger-user-select').addEventListener('change', (e) => {
       currentMessengerId = e.target.value;
       localStorage.setItem('currentMessengerId', currentMessengerId);
-Example
       renderSharedMonthlyView();
       identifyUserInOneSignal(currentMessengerId);
   });
@@ -814,25 +808,25 @@ Example
   const sendMessage = async () => {
     const input = document.getElementById('message-input');
     const text = input.value.trim();
-    if (!currentMessengerId) { alert("Please select your name from the 'I am:' dropdown to send a message."); return; }
+  	if (!currentMessengerId) { alert("Please select your name from the 'I am:' dropdown to send a message."); return; }
     if (!text) return;
     const sender = allMembersData.find(m => m.id === currentMessengerId);
     if (!sender) return;
     await addDoc(collection(db, 'messages'), { text, senderId: currentMessengerId, senderName: sender.name, createdAt: serverTimestamp() });
-    input.value = '';
+E    input.value = '';
   };
   document.getElementById('send-message-btn').addEventListener('click', sendMessage);
   document.getElementById('message-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
 }
 
 function setupFirestoreListeners() {
-January   onSnapshot(query(collection(db, 'members'), orderBy('name', 'asc')), (snapshot) => {
+  onSnapshot(query(collection(db, 'members'), orderBy('name', 'asc')), (snapshot) => {
     allMembersData = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     seedInitialMonthlyTasks();
     renderApp();
     if (currentMessengerId) identifyUserInOneSignal(currentMessengerId);
   });
-  onSnapshot(query(collection(db, 'messages'), orderBy('createdAt', 'asc')), (snapshot) => renderMessages(snapshot.docs));
+A  onSnapshot(query(collection(db, 'messages'), orderBy('createdAt', 'asc')), (snapshot) => renderMessages(snapshot.docs));
 }
 
 function main() {
@@ -842,7 +836,6 @@ function main() {
       document.getElementById('loader').textContent = "Loading members..."; 
       setupFirestoreListeners();
     } else {
-Example
       signInAnonymously(auth).catch((error) => {
         console.error("Anonymous sign-in failed:", error);
         document.getElementById('loader').textContent = "Connection failed. Please refresh.";
